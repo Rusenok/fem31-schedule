@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Розклад ФЕМ-31с</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-active: #1e3a5f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --border: #334155;
+      --green: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 48px;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .title h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .title span { font-size: 12px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seg {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .status-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 12px;
+    }
+
+    .card.now {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    .time-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      padding-right: 10px;
+      text-align: center;
+    }
+
+    .num { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+    .t-start { font-size: 14px; font-weight: 700; }
+    .t-end { font-size: 12px; color: var(--muted); }
+
+    .info-col { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+    .subject { font-size: 15px; font-weight: 600; line-height: 1.25; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+    }
+
+    .badge {
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #cbd5e1;
+      font-size: 11px;
+    }
+
+    .badge.lec { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge.lab { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .badge.prac { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title">
+      <h1>ФЕМ-31с</h1>
+      <span>СНПЕ • ЛНУ ім. Івана Франка</span>
+    </div>
+    <div class="seg" title="Тиждень">
+      <button id="btnNum" onclick="setWeek('num')">Чис.</button>
+      <button id="btnDen" onclick="setWeek('den')">Знам.</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" title="Підгрупа">
+      <button id="subAll" onclick="setSub(0)">Всі</button>
+      <button id="sub1" onclick="setSub(1)">Підгр. 1</button>
+      <button id="sub2" onclick="setSub(2)">Підгр. 2</button>
+    </div>
+  </div>
+
+  <div class="days" id="daysBar"></div>
+
+  <div class="status-bar">
+    <span><span class="status-dot"></span><span id="statusText">Завантаження...</span></span>
+    <span id="clock" style="color: var(--muted); font-variant-numeric: tabular-nums;">--:--</span>
+  </div>
+
+  <div class="list" id="scheduleList"></div>
+
+  <script>
+    const BELLS = {
+      1: ["08:30", "09:50"],
+      2: ["10:10", "11:30"],
+      3: ["11:50", "13:10"],
+      4: ["13:30", "14:50"],
+      5: ["15:05", "16:25"],
+      6: ["16:40", "18:00"],
+      7: ["18:10", "19:30"]
+    };
+
+    // Повний розклад ФЕМ-31с (23.11.2026 – 29.11.2026)
+    // Якщо треба щось поміняти — редагуй прямо тут:
+    // pair: номер пари (1–7), type: "lec" | "lab" | "prac", sub: 0 (всі) | 1 | 2, half: null | 1 | 2, week: "all" | "num" | "den"
+    const SCHEDULE = {
+      // Понеділок
+      1: [
+        { pair: 3, name: "Самопрезентація. Самобрендинг. Сучасні soft-skills", type: "lec", room: "100/І", teacher: "проф. Капленко Галина Вікторівна (збірна)", sub: 0, half: null, week: "all" },
+        { pair: 4, name: "Інноваційний менеджмент", type: "lec", room: "3/Б", teacher: "доц. Бігдай Володимир Гаррійович (збірна)", sub: 0, half: null, week: "all" },
+        { pair: 4, name: "Гейміфікація в бізнесі", type: "lec", room: "—", teacher: "доц. Ковалюк Андрій Олексійович (збірна)", sub: 0, half: null, week: "all" },
+        { pair: 5, name: "Мікропроцесорна техніка", type: "lab", room: "№1/Т", teacher: "доц. Рабик Василь Григорович", sub: 1, half: null, week: "all" },
+        { pair: 6, name: "Мікропроцесорна техніка", type: "lec", room: "130/Т", teacher: "доц. Рабик Василь Григорович", sub: 0, half: null, week: "all" },
+        { pair: 7, name: "Мікропроцесорна техніка", type: "lab", room: "№1/Т", teacher: "доц. Рабик Василь Григорович", sub: 2, half: null, week: "all" }
+      ],
+      // Вівторок
+      2: [
+        { pair: 2, name: "Наноелектронні системи (спец. підгр.)", type: "lec", room: "4/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: null, week: "all" },
+        { pair: 3, name: "Елементна база мікроелектроніки (спец. підгр.)", type: "lec", room: "407/Т", teacher: "асист. Каюн Ігор Валерійович", sub: 0, half: null, week: "all" },
+        { pair: 3, name: "Наноелектронні системи (спец. підгр.)", type: "lec", room: "4/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: 1, week: "all" },
+        { pair: 3, name: "Наноелектронні системи (спец. підгр.)", type: "lab", room: "416/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: 2, week: "all" },
+        { pair: 4, name: "Наноелектронні системи (спец. підгр.)", type: "lab", room: "416/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: null, week: "all" },
+        { pair: 4, name: "Елементна база мікроелектроніки (спец. підгр.)", type: "lec", room: "407/Т", teacher: "асист. Каюн Ігор Валерійович", sub: 0, half: 1, week: "all" },
+        { pair: 4, name: "Елементна база мікроелектроніки (спец. підгр.)", type: "lab", room: "П-002/Т", teacher: "асист. Каюн Ігор Валерійович", sub: 0, half: 2, week: "all" },
+        { pair: 5, name: "Елементна база мікроелектроніки (спец. підгр.)", type: "lab", room: "П-002/Т", teacher: "асист. Каюн Ігор Валерійович", sub: 0, half: null, week: "all" }
+      ],
+      // Середа
+      3: [
+        { pair: 4, name: "Тестування і характеризація систем", type: "lec", room: "129/Т", teacher: "доц. Кушлик Маркіян Олегович", sub: 0, half: null, week: "all" },
+        { pair: 5, name: "Тестування і характеризація систем", type: "lab", room: "№12/Т", teacher: "доц. Капшій Олег Вірославович", sub: 1, half: null, week: "all" },
+        { pair: 5, name: "Теорія електромагнітного поля", type: "lab", room: "407/Т", teacher: "доц. Кравець Ігор Богданович", sub: 2, half: null, week: "all" },
+        { pair: 6, name: "Теорія електромагнітного поля", type: "lab", room: "407/Т", teacher: "доц. Кравець Ігор Богданович", sub: 1, half: null, week: "all" },
+        { pair: 6, name: "Тестування і характеризація систем", type: "lab", room: "№12/Т", teacher: "доц. Капшій Олег Вірославович", sub: 2, half: null, week: "all" }
+      ],
+      // Четвер
+      4: [
+        { pair: 3, name: "Самопрезентація. Самобрендинг. Сучасні soft-skills", type: "prac", room: "512/І", teacher: "викл. Южека Роман Сергійович (збірна)", sub: 0, half: null, week: "all" },
+        { pair: 4, name: "Виживання в небезпечних умовах", type: "lec", room: "333/Е", teacher: "доц. Дикий Ігор Васильович (збірна)", sub: 0, half: null, week: "all" },
+        { pair: 5, name: "Фізична електроніка", type: "lec", room: "204/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: null, week: "all" },
+        { pair: 6, name: "Фізична електроніка", type: "lec", room: "204/Б", teacher: "доц. Бігун Роман Іванович", sub: 0, half: 1, week: "all" }
+      ],
+      // П'ятниця
+      5: [
+        { pair: 1, name: "Фізична електроніка", type: "lab", room: "416/Б", teacher: "асист. Хомишин Іван Юрійович", sub: 1, half: 2, week: "all" },
+        { pair: 2, name: "Фізична електроніка", type: "lab", room: "416/Б", teacher: "асист. Хомишин Іван Юрійович", sub: 1, half: null, week: "all" },
+        { pair: 3, name: "Теорія електромагнітного поля", type: "lec", room: "406/Т", teacher: "зав. каф. Лучечко Андрій Петрович", sub: 0, half: null, week: "all" },
+        { pair: 4, name: "Фізична електроніка", type: "lab", room: "416/Б", teacher: "асист. Хомишин Іван Юрійович", sub: 2, half: null, week: "all" },
+        { pair: 5, name: "Фізична електроніка", type: "lab", room: "416/Б", teacher: "асист. Хомишин Іван Юрійович", sub: 2, half: 1, week: "all" }
+      ]
+    };
+
+    const DAY_NAMES = ["Пн", "Вт", "Ср", "Чт", "Пт"];
+    const TYPE_LABEL = { lec: "Лекція", lab: "Лаб", prac: "Практ" };
+
+    function detectWeek() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 8, 1);
+      if (now < start) start.setFullYear(now.getFullYear() - 1);
+      const diffWeeks = Math.floor((now - start) / (7 * 24 * 60 * 60 * 1000));
+      return diffWeeks % 2 === 0 ? "num" : "den";
+    }
+
+    let currentSub = Number(localStorage.getItem("fem31_sub") || "0");
+    let currentWeek = detectWeek();
+    let currentDay = new Date().getDay();
+    if (currentDay === 0 || currentDay === 6) currentDay = 1;
+
+    function setSub(s) {
+      currentSub = s;
+      localStorage.setItem("fem31_sub", String(s));
+      render();
+    }
+
+    function setWeek(w) {
+      currentWeek = w;
+      render();
+    }
+
+    function setDay(d) {
+      currentDay = d;
+      render();
+    }
+
+    function toMin(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function render() {
+      document.getElementById("btnNum").classList.toggle("active", currentWeek === "num");
+      document.getElementById("btnDen").classList.toggle("active", currentWeek === "den");
+
+      document.getElementById("subAll").classList.toggle("active", currentSub === 0);
+      document.getElementById("sub1").classList.toggle("active", currentSub === 1);
+      document.getElementById("sub2").classList.toggle("active", currentSub === 2);
+
+      document.getElementById("daysBar").innerHTML = DAY_NAMES.map((name, idx) => {
+        const d = idx + 1;
+        return `<button class="day-btn ${d === currentDay ? 'active' : ''}" onclick="setDay(${d})">${name}</button>`;
+      }).join("");
+
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const todayIdx = now.getDay();
+      document.getElementById("clock").textContent = now.toTimeString().slice(0, 5);
+
+      const items = (SCHEDULE[currentDay] || [])
+        .filter(item => item.week === "all" || item.week === currentWeek)
+        .filter(item => currentSub === 0 || item.sub === 0 || item.sub === currentSub);
+
+      const list = document.getElementById("scheduleList");
+      if (!items.length) {
+        list.innerHTML = `<div class="empty">На цей день (з урахуванням фільтрів) пар нема.</div>`;
+        document.getElementById("statusText").textContent = "Вільно";
+        return;
+      }
+
+      let activeText = "Сьогодні все спокійно";
+      list.innerHTML = items.map(item => {
+        const [start, end] = BELLS[item.pair];
+        const isNow = todayIdx === currentDay && nowMin >= toMin(start) && nowMin <= toMin(end);
+        if (isNow) activeText = `Зараз: ${item.name} (до ${end})`;
+
+        const subBadge = item.sub ? `<span class="badge">підгр. ${item.sub}</span>` : "";
+        const halfBadge = item.half ? `<span class="badge">${item.half} півпара</span>` : "";
+
+        return `
+          <div class="card ${isNow ? 'now' : ''}">
+            <div class="time-col">
+              <div class="num">${item.pair} пара</div>
+              <div class="t-start">${start}</div>
+              <div class="t-end">${end}</div>
+            </div>
+            <div class="info-col">
+              <div class="subject">${item.name}</div>
+              <div class="meta">
+                <span class="badge ${item.type}">${TYPE_LABEL[item.type] || item.type}</span>
+                ${subBadge}${halfBadge}
+                <span>📍 ${item.room}</span>
+                <span>👤 ${item.teacher}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("statusText").textContent = activeText;
+    }
+
+    render();
+    setInterval(render, 30000);
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
