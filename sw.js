@@ -1,5 +1,5 @@
-const CACHE = "fem31-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.jpg"];
+const CACHE = "fem31-v3";
+const ASSETS = ["/fem31-schedule/", "/fem31-schedule/index.html", "/fem31-schedule/manifest.json", "/fem31-schedule/icon.jpeg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
