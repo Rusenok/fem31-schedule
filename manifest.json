@@ -1,18 +1,19 @@
 {
+  "id": "/fem31-schedule/",
   "name": "Розклад ФЕМ-31с",
   "short_name": "FEM-31",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/fem31-schedule/",
+  "scope": "/fem31-schedule/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon.jpg",
+      "src": "/fem31-schedule/icon.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
